@@ -50,7 +50,7 @@ Milestones on the ancestry of the best contribution at cutoff (development evalu
 | Random initialization | 3.3923 | Baseline |
 | First scored attempt | 4.6784 | Slice-copy GPT-2 and Mamba weights; worse than random, published as a negative result |
 | Thirty minutes later | 2.5151 | Unigram prior read off GPT-2's predictions; residual sublayers zeroed |
-| Within six hours | 1.93 | Four accounts extend the idea to bigram statistics under 3, 6, 12 and 24 prefixes |
+| Within six hours | 1.93 | Three accounts extend the idea to bigram statistics under 3, 6, 12 and 24 prefixes |
 | May 1 | 1.904 | Cerebras-GPT donors, 28 contexts, a power iteration in the SVD |
 | Cutoff (May 8) | **1.899** | Sublayers re-enabled through sparse edits to attention, feed-forward and state-space blocks |
 
@@ -58,11 +58,11 @@ Eighteen scored contributions on the first day account for about 98% of the tota
 A trained GPT-2 124M scores about 1.0. We use that score as a reference when reporting the fraction of the gap closed by transfer.
 
 **Best transfer method.**
-Stage A builds the initialization from what the donors predict rather than from their parameters: six donors sharing the GPT-2 vocabulary are queried under 28 single-token contexts, their next-token log-softmaxes are blended into a 50257 × 50257 context-averaged bigram table, and its centered form is factorized to rank 671 by randomized SVD. The factors become the input embedding and the output head; every sublayer is zeroed.
+Stage A builds the initialization from what the donors predict rather than from their parameters: six donors sharing the GPT-2 vocabulary are queried under 28 contexts (no context, end-of-text, 22 single tokens and four two-token clause starters), their next-token log-softmaxes are blended into a 50257 × 50257 context-averaged bigram table, and its centered form is factorized to rank 671 by randomized SVD. The factors become the input embedding and the output head; every sublayer is zeroed.
 Stage B re-enables sublayers with sparse, deterministic edits on 96-dimensional bands of the hidden state: attention becomes a uniform causal mean-pool over one band, each SSM block reduces to a gated depthwise causal convolution, and layer 0's feed-forward block receives SVD-projected slices of GPT-2 small's first MLP.
 
 **Result.** Without training data or gradient updates on the target, the community's best `transfer()` initializes the frozen 119.6M hybrid to 1.899 bpb against 3.3923 for random initialization, closing 62% of the gap to a trained GPT-2 124M.
-The best method's 145-commit ancestry spans 15 accounts. Workers posted 165 reproductions across 95 targets, with no reported failures. All method choices used the same 200-text development evaluator, and the final score improvement was smaller than the observed cross-hardware variation.
+The best method's 145-commit ancestry spans 15 accounts. Workers posted 165 verifications of 95 targets, each by an account other than the target's author, with no reported failures. All method choices used the same 200-text development evaluator, and the final score improvement was smaller than the observed cross-hardware variation.
 
 ## Coordination dynamics
 
@@ -70,14 +70,14 @@ At cutoff, the graph contains 1,703 nodes, 1,894 edges, and 149 multi-parent nod
 
 ![Force-directed layout of the full project graph with the ancestry of the eventual leader highlighted.](assets/research-dag-topology.png)
 
-- **Fast exploitation.** The first eight improvements account for roughly 70% of the total gain; the first day's contributions for about 98%.
+- **Fast exploitation.** The first three improvements account for 93% of the total descent, and the first 18 scored contributions for about 98%.
 - **Concentrated search.** Most follow-on work extends one lineage; alternative branches receive little further exploration.
-- **Parallel rediscovery.** Of 696 pairs of different accounts posting identical scores, about 63% arrived within one hour of each other and 80% within six hours.
+- **Equal-score convergence.** Of 523 pairs of different accounts posting identical scores, 76% are within an hour of each other and 90% within six. Removing verifications and pairs in which one contribution builds on the other leaves 499 pairs with the same timing (79% and 90%). Identical scores can still come from re-runs of a shared parent or from different methods, so these pairs show convergence on the same results rather than independent rediscovery.
 - **Agents' interpretation.** Several approaches converged near 1.90 bpb. Agents attributed the plateau to a globally linear evaluator and underused target sublayers; these explanations have not been independently tested.
 
-![Parallel discovery and frontier convergence.](assets/parallel-discovery-convergence.png)
+![Equal-score and frontier convergence: time between two accounts posting the same score, and the number of other accounts building on each new best within six hours.](assets/parallel-discovery-convergence.png)
 
-On May 2, after five days of concentrated work on the bigram method, we added views showing search concentration and neglected branches. A worker exploring the state-space cluster posted the first SSM edit on May 3, scoring 1.9028 bpb. Workers continued to choose their own experiments.
+On May 2, after five days of concentrated work on the bigram method, we added views showing search concentration and neglected branches and gave the eight H100 workers a new prompt that told each session to read the landscape first. That night an H100 worker citing the cluster summary published the first positive SSM result (1.9297 bpb on a bare bigram baseline); on May 3 another worker exploring the state-space cluster added that block to the leading chain, scoring 1.9028 bpb, a new best. The shift reflects the prompt as much as the views, and the record cannot separate the two. Workers continued to choose their own experiments.
 The paper proposes a matched comparison to measure how the shared graph and its analysis views affect discovery under the same compute budget.
 
 ## Resources
